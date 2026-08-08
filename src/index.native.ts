@@ -1,3 +1,3 @@
-export { SplitFlapDisplay } from './native/SplitFlapDisplay';
+export { SplitFlapDisplay, defaultSplitFlapTheme } from './native/SplitFlapDisplay';
 export { formatSplitFlapTime } from './format';
-export type { SplitFlapDisplayProps, SplitFlapTheme } from './types';
+export type { SplitFlapDisplayProps, SplitFlapFlipEvent, SplitFlapTheme } from './types';

@@ -33,19 +33,35 @@ export function SplitFlapDisplay({
   footerLabel,
   fontSize = 36,
   headerLabel,
+  onFlip,
   reduceMotion = false,
   separatorCharacters = ':',
+  text,
   theme: themeOverrides,
   value,
 }: SplitFlapDisplayProps) {
   const theme = { ...defaultSplitFlapTheme, ...themeOverrides };
   const motionDisabled = useReducedMotion() || reduceMotion;
+  const displayValue = text ?? value;
+  const previousValue = useRef(displayValue);
+
+  useEffect(() => {
+    if (previousValue.current === displayValue) return;
+    const previous = previousValue.current;
+    const length = Math.max(previous.length, displayValue.length);
+    for (let index = 0; index < length; index += 1) {
+      const from = previous[index] ?? '';
+      const to = displayValue[index] ?? '';
+      if (from !== to) onFlip?.({ index, from, to });
+    }
+    previousValue.current = displayValue;
+  }, [displayValue, onFlip]);
 
   return (
     <View accessible accessibilityLabel={accessibilityLabel} accessibilityRole="timer" style={[styles.board, { backgroundColor: theme.board, borderColor: theme.boardEdge }]}>
       {headerLabel ? <Text style={[styles.header, { color: theme.glyphGlow }]}>{headerLabel}</Text> : null}
       <View style={styles.row}>
-        {Array.from(value).map((character, index) => separatorCharacters.includes(character) ? (
+        {Array.from(displayValue).map((character, index) => separatorCharacters.includes(character) ? (
           <View key={`${index}-${character}`} style={[styles.separator, { height: cellHeight }]}>
             <View style={[styles.separatorDot, { backgroundColor: theme.hardware }]} />
             <View style={[styles.separatorDot, { backgroundColor: theme.hardware }]} />
