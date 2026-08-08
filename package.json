@@ -1,0 +1,19 @@
+{
+  "name": "@roast-and-purr/split-flap-display",
+  "version": "0.1.0",
+  "description": "Accessible split-flap display primitives for React and React Native.",
+  "license": "MIT",
+  "private": false,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "react-native": "./src/index.native.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.72",
+    "react-native-reanimated": ">=3"
+  }
+}
