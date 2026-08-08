@@ -42,7 +42,6 @@ formatter; it does not schedule ticks or mutate state.
 
 ## License
 
-The library is intended to be released under MIT after the public repository's
-ownership and asset audit is complete. The parent Roast & Purr application may
-contain separate artwork and media licensing terms.
-
+This library is released under the MIT License. The parent Roast & Purr
+application may contain separate artwork and media licensing terms; this
+repository contains only the reusable component code.
