@@ -32,5 +32,6 @@ export type SplitFlapDisplayProps = Readonly<SplitFlapDisplayValue & {
   onFlip?: (event: SplitFlapFlipEvent) => void;
   reduceMotion?: boolean;
   separatorCharacters?: string;
+  staggerMs?: number;
   theme?: Partial<SplitFlapTheme>;
 }>;

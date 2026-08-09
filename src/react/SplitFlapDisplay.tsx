@@ -26,6 +26,7 @@ export function SplitFlapDisplay({
   onFlip,
   reduceMotion = false,
   separatorCharacters = ':',
+  staggerMs = 0,
   text,
   theme: themeOverrides,
   value,
@@ -65,7 +66,7 @@ export function SplitFlapDisplay({
         {Array.from(displayValue).map((character, index) => separatorCharacters.includes(character) ? (
           <div key={`${index}-${character}`} style={{ ...styles.separator, height: cellHeight }}><i style={{ ...styles.separatorDot, background: theme.hardware }} /><i style={{ ...styles.separatorDot, background: theme.hardware }} /></div>
         ) : (
-          <WebCell key={index} cellHeight={cellHeight} cellWidth={cellWidth} durationMs={durationMs} fontSize={fontSize} reduceMotion={motionDisabled} theme={theme} value={character} />
+          <WebCell key={index} cellHeight={cellHeight} cellWidth={cellWidth} delayMs={index * Math.max(0, staggerMs)} durationMs={durationMs} fontSize={fontSize} reduceMotion={motionDisabled} theme={theme} value={character} />
         ))}
       </div>
       {footerLabel ? <div style={{ ...styles.footer, color: theme.glyphGlow }}>{footerLabel}</div> : null}
@@ -73,9 +74,10 @@ export function SplitFlapDisplay({
   );
 }
 
-function WebCell({ cellHeight, cellWidth, durationMs, fontSize, reduceMotion, theme, value }: Readonly<{
+function WebCell({ cellHeight, cellWidth, delayMs, durationMs, fontSize, reduceMotion, theme, value }: Readonly<{
   cellHeight: number;
   cellWidth: number;
+  delayMs: number;
   durationMs: number;
   fontSize: number;
   reduceMotion: boolean;
@@ -99,16 +101,24 @@ function WebCell({ cellHeight, cellWidth, durationMs, fontSize, reduceMotion, th
       return;
     }
     let frame = 0;
-    const started = performance.now();
-    const tick = (now: number) => {
-      const next = Math.min(1, (now - started) / durationMs);
-      setProgress(next);
-      if (next < 1) frame = requestAnimationFrame(tick);
+    let timeout: ReturnType<typeof window.setTimeout> | undefined;
+    const start = () => {
+      const started = performance.now();
+      const tick = (now: number) => {
+        const next = Math.min(1, (now - started) / durationMs);
+        setProgress(next);
+        if (next < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     };
     setProgress(0);
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [durationMs, reduceMotion, value]);
+    if (delayMs > 0) timeout = window.setTimeout(start, delayMs);
+    else start();
+    return () => {
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+    };
+  }, [delayMs, durationMs, reduceMotion, value]);
 
   const glyph = { ...styles.glyph, color: theme.glyph, fontSize, lineHeight: `${cellHeight}px`, textShadow: `0 0 8px ${theme.glyphGlow}` };
   const topRotation = progress < 0.5 ? (progress / 0.5) * -90 : -90;
