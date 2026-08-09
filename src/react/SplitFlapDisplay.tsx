@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
 import type { SplitFlapDisplayProps, SplitFlapTheme } from '../types';
 
-const defaultTheme: SplitFlapTheme = {
+export const defaultSplitFlapTheme: SplitFlapTheme = {
   board: 'rgba(9, 24, 20, 0.92)',
   boardEdge: 'rgba(207, 178, 112, 0.78)',
   flap: 'rgba(14, 24, 20, 0.96)',
@@ -23,13 +23,29 @@ export function SplitFlapDisplay({
   footerLabel,
   fontSize = 36,
   headerLabel,
+  onFlip,
   reduceMotion = false,
   separatorCharacters = ':',
+  text,
   theme: themeOverrides,
   value,
 }: SplitFlapDisplayProps) {
-  const theme = useMemo(() => ({ ...defaultTheme, ...themeOverrides }), [themeOverrides]);
+  const theme = useMemo(() => ({ ...defaultSplitFlapTheme, ...themeOverrides }), [themeOverrides]);
+  const displayValue = text ?? value;
+  const previousValue = useRef(displayValue);
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (previousValue.current === displayValue) return;
+    const previous = previousValue.current;
+    const length = Math.max(previous.length, displayValue.length);
+    for (let index = 0; index < length; index += 1) {
+      const from = previous[index] ?? '';
+      const to = displayValue[index] ?? '';
+      if (from !== to) onFlip?.({ index, from, to });
+    }
+    previousValue.current = displayValue;
+  }, [displayValue, onFlip]);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +62,7 @@ export function SplitFlapDisplay({
     <div aria-label={accessibilityLabel} aria-live="polite" aria-roledescription="timer" role="timer" style={boardStyle}>
       {headerLabel ? <div style={{ ...styles.header, color: theme.glyphGlow }}>{headerLabel}</div> : null}
       <div style={styles.row}>
-        {Array.from(value).map((character, index) => separatorCharacters.includes(character) ? (
+        {Array.from(displayValue).map((character, index) => separatorCharacters.includes(character) ? (
           <div key={`${index}-${character}`} style={{ ...styles.separator, height: cellHeight }}><i style={{ ...styles.separatorDot, background: theme.hardware }} /><i style={{ ...styles.separatorDot, background: theme.hardware }} /></div>
         ) : (
           <WebCell key={index} cellHeight={cellHeight} cellWidth={cellWidth} durationMs={durationMs} fontSize={fontSize} reduceMotion={motionDisabled} theme={theme} value={character} />

@@ -11,7 +11,17 @@ export type SplitFlapTheme = Readonly<{
   shadow: string;
 }>;
 
-export type SplitFlapDisplayProps = Readonly<{
+export type SplitFlapFlipEvent = Readonly<{
+  index: number;
+  from: string;
+  to: string;
+}>;
+
+type SplitFlapDisplayValue =
+  | Readonly<{ value: string; text?: never }>
+  | Readonly<{ text: string; value?: never }>;
+
+export type SplitFlapDisplayProps = Readonly<SplitFlapDisplayValue & {
   accessibilityLabel: string;
   cellHeight?: number;
   cellWidth?: number;
@@ -19,8 +29,8 @@ export type SplitFlapDisplayProps = Readonly<{
   footerLabel?: string;
   fontSize?: number;
   headerLabel?: string;
+  onFlip?: (event: SplitFlapFlipEvent) => void;
   reduceMotion?: boolean;
   separatorCharacters?: string;
   theme?: Partial<SplitFlapTheme>;
-  value: string;
 }>;
