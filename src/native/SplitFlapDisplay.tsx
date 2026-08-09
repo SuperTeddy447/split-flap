@@ -7,6 +7,7 @@ import Animated, {
   useReducedMotion,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -36,6 +37,7 @@ export function SplitFlapDisplay({
   onFlip,
   reduceMotion = false,
   separatorCharacters = ':',
+  staggerMs = 0,
   text,
   theme: themeOverrides,
   value,
@@ -74,6 +76,7 @@ export function SplitFlapDisplay({
             durationMs={durationMs}
             fontSize={fontSize}
             reduceMotion={motionDisabled}
+            delayMs={index * Math.max(0, staggerMs)}
             theme={theme}
             value={character}
           />
@@ -84,9 +87,10 @@ export function SplitFlapDisplay({
   );
 }
 
-function NativeCell({ cellHeight, cellWidth, durationMs, fontSize, reduceMotion, theme, value }: Readonly<{
+function NativeCell({ cellHeight, cellWidth, delayMs, durationMs, fontSize, reduceMotion, theme, value }: Readonly<{
   cellHeight: number;
   cellWidth: number;
+  delayMs: number;
   durationMs: number;
   fontSize: number;
   reduceMotion: boolean;
@@ -107,9 +111,9 @@ function NativeCell({ cellHeight, cellWidth, durationMs, fontSize, reduceMotion,
     setIncoming(value);
     progress.value = reduceMotion ? 1 : 0;
     if (!reduceMotion) {
-      progress.value = withTiming(1, { duration: durationMs, easing: Easing.inOut(Easing.cubic) });
+      progress.value = withDelay(delayMs, withTiming(1, { duration: durationMs, easing: Easing.inOut(Easing.cubic) }));
     }
-  }, [durationMs, progress, reduceMotion, value]);
+  }, [delayMs, durationMs, progress, reduceMotion, value]);
 
   const topStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.49, 0.5], [1, 1, 0], Extrapolation.CLAMP),

@@ -48,6 +48,8 @@ React DOM uses a small CSS-compatible `requestAnimationFrame` transition.
 - `text`: alias for `value` when the board represents a message or status
 - `separatorCharacters`: characters rendered as paired separator dots
 - `durationMs`: per-character flip duration
+- `staggerMs`: optional delay added per character position for a cascading
+  Solari-style flip; defaults to `0`
 - `reduceMotion`: explicit app preference override
 - `theme`: partial token override for a custom brand or room
 - `headerLabel` / `footerLabel`: optional text above and below the flaps
@@ -57,6 +59,17 @@ React DOM uses a small CSS-compatible `requestAnimationFrame` transition.
 
 `defaultSplitFlapTheme` is exported from both platform entry points when you
 need to inspect or extend the built-in Shanghai Heritage palette.
+
+For a more mechanical board transition, use a small stagger:
+
+```tsx
+<SplitFlapDisplay
+  accessibilityLabel="Focus timer"
+  value="24:18"
+  durationMs={210}
+  staggerMs={28}
+ />
+```
 
 ## Timer integration
 
